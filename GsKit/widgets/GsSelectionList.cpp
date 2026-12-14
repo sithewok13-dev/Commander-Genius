@@ -1,4 +1,7 @@
 #include "GsSelectionList.h"
+#include <base/PointDevice.h>
+#include <algorithm>
+#include <cmath>
 
 #include <base/video/CVideoDriver.h>
 #include <base/GsLogging.h>
@@ -192,6 +195,59 @@ bool GsSelectionList::sendEvent(const std::shared_ptr<CEvent> &evPtr)
 void GsSelectionList::processPointingStateRel(const GsRect<float> &rect)
 {
     auto absRect = rect.transformed(getRect());
+
+    // Added: Keen for iOS. Drag the list to scroll it, as on a phone.
+    const GsPointingState &ps = gPointDevice.mPointingState;
+    const bool down = (ps.mActionButton > 0);
+    const auto frameRect = absRect.transformed(mScrollingFrame.getRect());
+    if(down && !mDragDown && frameRect.HasPoint(ps.mPos))
+    {
+        mDragDown = true;
+        mDragging = false;
+        mDragStartY = ps.mPos.y;
+        mDragStartScroll = mScrollingFrame.getScrollY();
+    }
+    if(mDragDown && down && frameRect.dim.y > 0.0f)
+    {
+        const float dy = ps.mPos.y - mDragStartY;
+        // a small wobble is still a tap
+        if(!mDragging && std::abs(dy) > frameRect.dim.y * 0.04f)
+        {
+            mDragging = true;
+            mFollowSelectedItem = false;
+        }
+        if(mDragging)
+        {
+            float y = mDragStartScroll + dy / frameRect.dim.y;
+            y = std::max(mMinScrollY, std::min(mMaxScrollY, y));
+            mScrollingFrame.setPosY(y);
+            updateScrollBar();
+        }
+    }
+    if(!down)
+    {
+        mDragDown = false;
+    }
+
+    if(mDragging)
+    {
+        // The items under the finger must not take this touch as a tap
+        for(auto &widget : mScrollingFrame.getControlsList())
+        {
+            if(auto control = std::dynamic_pointer_cast<GsControl>(widget))
+            {
+                control->setPressed(false);
+                control->setReleased(false);
+            }
+        }
+        if(!down)
+        {
+            mDragging = false;
+        }
+        mScrollbar.processPointingStateRel(absRect);
+        return;
+    }
+
     mScrollingFrame.processPointingStateRel(absRect);
     mScrollbar.processPointingStateRel(absRect);
 }

@@ -12,14 +12,26 @@ static const KT_Button kButtons[KT_BTN_COUNT] = {
   [KT_BTN_JUMP]      = { "JUMP",        42.0f },
   [KT_BTN_POGO]      = { "POGO",        31.0f },
   [KT_BTN_STATUS]    = { "STATUS",      22.0f },
-  [KT_BTN_QUICKSAVE] = { "QUICK\nSAVE", 22.0f },
-  [KT_BTN_QUICKLOAD] = { "QUICK\nLOAD", 22.0f },
+  [KT_BTN_QUICKSAVE] = { "SAVE",        22.0f },
+  [KT_BTN_QUICKLOAD] = { "LOAD",        22.0f },
   [KT_BTN_MENU]      = { "MENU",        22.0f },
   [KT_BTN_TRAYFPS]   = { "FPS",         20.0f },
+  [KT_BTN_TRAYOPACITY] = { "BUTTONS",   20.0f }, /* label set as drawn: "BUTTONS\n65%" */
   [KT_BTN_TRAYKEYS]  = { "",            20.0f }, /* drawn as a keyboard */
 };
 
-static int IsTray(int b) { return b == KT_BTN_TRAYFPS || b == KT_BTN_TRAYKEYS; }
+static int IsTray(int b) { return b == KT_BTN_TRAYFPS || b == KT_BTN_TRAYOPACITY || b == KT_BTN_TRAYKEYS; }
+
+static const float kOpacity[KT_OPACITY_STEPS] = { 0.15f, 0.30f, 0.45f, 0.65f, 0.80f, 1.00f };
+
+static int OpacityStep(const KT_State *s)
+{
+  return (s->opacityStep >= 0 && s->opacityStep < KT_OPACITY_STEPS) ? s->opacityStep : KT_OPACITY_DEFAULT;
+}
+
+float KT_IdleAlpha(const KT_State *s) { return kOpacity[OpacityStep(s)]; }
+float KT_PressedAlpha(const KT_State *s) { return fminf(1.0f, KT_IdleAlpha(s) + 0.35f); }
+int KT_OpacityPercent(const KT_State *s) { return (int)lroundf(KT_IdleAlpha(s) * 100.0f); }
 static int IsCluster(int b) { return b == KT_BTN_FIRE || b == KT_BTN_JUMP || b == KT_BTN_POGO; }
 static unsigned int ClusterCmd(int b) { return b == KT_BTN_FIRE ? KT_CMD_FIRE : b == KT_BTN_JUMP ? KT_CMD_JUMP : KT_CMD_POGO; }
 
@@ -40,6 +52,7 @@ static void UpdateShown(KT_State *s)
   s->btn[KT_BTN_QUICKLOAD].shown = any && !dreams;
   s->btn[KT_BTN_MENU].shown = any;
   s->btn[KT_BTN_TRAYFPS].shown = any && s->trayOpen;
+  s->btn[KT_BTN_TRAYOPACITY].shown = any && s->trayOpen;
   s->btn[KT_BTN_TRAYKEYS].shown = any && s->trayOpen;
 }
 
@@ -48,6 +61,7 @@ void KT_Init(KT_State *s)
   memset(s, 0, sizeof(*s));
   memcpy(s->btn, kButtons, sizeof(kButtons));
   s->stickTouch = -1;
+  s->opacityStep = KT_OPACITY_DEFAULT;
   KT_Layout(s, 844, 390, 47, 0, 47, 21); /* until the view reports the real screen */
 }
 
@@ -70,23 +84,25 @@ void KT_Layout(KT_State *s, float W, float H, float inLeft, float inTop, float i
   s->btn[KT_BTN_POGO].x = fx + KT_CLUSTER_ARC * cosf((float)M_PI * 120.0f / 180.0f);
   s->btn[KT_BTN_POGO].y = fy - KT_CLUSTER_ARC * sinf((float)M_PI * 120.0f / 180.0f);
 
-  /* Top row: STATUS on the left; QUICK SAVE, QUICK LOAD, MENU on the right */
+  /* Top row, all on the right (the games' HUDs are top left): STATUS, SAVE,
+     LOAD, MENU in the corner, 66 pt apart so a press meant for one hold
+     can't land on its neighbour; the FPS readout left of STATUS */
   const float rowY = s->top + 26.0f;
-  s->btn[KT_BTN_STATUS].x = s->left + 24.0f;
-  s->btn[KT_BTN_STATUS].y = rowY;
+  s->btn[KT_BTN_STATUS].x = s->right - 222.0f;
   s->btn[KT_BTN_QUICKSAVE].x = s->right - 156.0f;
   s->btn[KT_BTN_QUICKLOAD].x = s->right - 90.0f;
   s->btn[KT_BTN_MENU].x = s->right - 24.0f;
-  s->btn[KT_BTN_QUICKSAVE].y = s->btn[KT_BTN_QUICKLOAD].y = s->btn[KT_BTN_MENU].y = rowY;
-  s->fpsX = s->right - 216.0f;
+  s->btn[KT_BTN_STATUS].y = s->btn[KT_BTN_QUICKSAVE].y = s->btn[KT_BTN_QUICKLOAD].y = s->btn[KT_BTN_MENU].y = rowY;
+  s->fpsX = s->right - 282.0f;
   s->fpsY = rowY;
 
-  /* MENU's tray: the keyboard right under MENU, FPS to its left; the build
-     stamp under the row */
+  /* MENU's tray: the keyboard right under MENU, then BUTTONS (opacity) and
+     FPS to its left; the build stamp under the row */
   const float ty = rowY + 52.0f;
   s->btn[KT_BTN_TRAYKEYS].x = s->btn[KT_BTN_MENU].x;
-  s->btn[KT_BTN_TRAYFPS].x = s->btn[KT_BTN_MENU].x - KT_TRAY_STEP;
-  s->btn[KT_BTN_TRAYKEYS].y = s->btn[KT_BTN_TRAYFPS].y = ty;
+  s->btn[KT_BTN_TRAYOPACITY].x = s->btn[KT_BTN_MENU].x - KT_TRAY_STEP;
+  s->btn[KT_BTN_TRAYFPS].x = s->btn[KT_BTN_MENU].x - 2.0f * KT_TRAY_STEP;
+  s->btn[KT_BTN_TRAYKEYS].y = s->btn[KT_BTN_TRAYOPACITY].y = s->btn[KT_BTN_TRAYFPS].y = ty;
   s->versionY = ty + 20.0f + 12.0f;
 
   UpdateShown(s);
@@ -267,12 +283,12 @@ void KT_TouchMoved(KT_State *s, long id, float x, float y, double t)
 
 void KT_TouchEnded(KT_State *s, long id, float x, float y, double t, int cancelled)
 {
-  (void)t;
   KT_Touch *p = FindTouch(s, id);
   if (!p) return;
   p->x = x;
   p->y = y;
   const int owner = p->owner, on = p->on && !cancelled, fired = p->fired;
+  const double heldFor = t - p->t0;
   if (owner >= 0 && !IsCluster(owner) && on && hypotf(x - s->btn[owner].x, y - s->btn[owner].y) > s->btn[owner].radius + KT_TOUCH_SLOP)
     p->on = 0;
   const int stillOn = owner >= 0 && on && p->on;
@@ -284,9 +300,23 @@ void KT_TouchEnded(KT_State *s, long id, float x, float y, double t, int cancell
     switch (owner) {
     case KT_BTN_STATUS: s->pulses |= KT_CMD_STATUS; break;
     case KT_BTN_MENU: if (!fired) s->pulses |= KT_CMD_MENU; break;
+    /* SAVE / LOAD: a tap (lifted before the 0.3 s hold finished) opens the
+       game's save / load menu; once the hold has quick saved / loaded, the
+       lift does nothing more */
+    /* (a hold that ran its time but lifted before a frame could finish it
+       still counts as the hold) */
+    case KT_BTN_QUICKSAVE:
+      if (!fired) s->pulses |= (heldFor >= KT_QUICKSAVE_HOLD) ? KT_CMD_QUICKSAVE : KT_CMD_SAVEMENU;
+      break;
+    case KT_BTN_QUICKLOAD:
+      if (!fired) s->pulses |= (heldFor >= KT_QUICKLOAD_HOLD) ? KT_CMD_QUICKLOAD : KT_CMD_LOADMENU;
+      break;
     case KT_BTN_TRAYFPS: s->showFps = !s->showFps; s->trayOpen = 0; break;
+    /* BUTTONS steps to the next opacity, round to the lightest, and keeps
+       the tray open so the change can be seen and stepped again */
+    case KT_BTN_TRAYOPACITY: s->opacityStep = (OpacityStep(s) + 1) % KT_OPACITY_STEPS; break;
     case KT_BTN_TRAYKEYS: s->wantKeyboard = 1; s->trayOpen = 0; break;
-    default: break; /* QUICK SAVE / LOAD act only once held long enough */
+    default: break;
     }
     UpdateShown(s);
   }

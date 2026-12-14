@@ -19,6 +19,7 @@
 #include <SDL.h>
 
 #include <base/CInput.h>
+#include <base/PointDevice.h>
 #include <base/GsApp.h>
 
 #include "engine/keen/dreams/dreamscontrolpanel.h"
@@ -1155,6 +1156,33 @@ US_UpdateCursor(void)
 
 
 	IN_ReadCursor(&info);
+
+	// Added: Keen for iOS. The DOS cursor moves by the mouse's motion, so a
+	// tap on a touch screen never lands where the finger is. While the
+	// finger (or mouse button) is down and has moved, put the cursor right
+	// under it. The keyboard still moves the cursor as before.
+	{
+		static GsVec2D<float> lastPos(-1.0f, -1.0f);
+		const GsPointingState &ps = gPointDevice.mPointingState;
+		if (ps.mActionButton && (ps.mPos.x != lastPos.x || ps.mPos.y != lastPos.y)
+		    && ps.mPos.x >= 0.0f && ps.mPos.x <= 1.0f && ps.mPos.y >= 0.0f && ps.mPos.y <= 1.0f)
+		{
+			lastPos = ps.mPos;
+			CursorX = (id0_int_t)(ps.mPos.x * MaxX);
+			CursorY = (id0_int_t)(ps.mPos.y * MaxY);
+			if (CursorX >= MaxX) CursorX = MaxX - 1;
+			if (CursorY >= MaxY) CursorY = MaxY - 1;
+			VW_MoveCursor(CursorX,CursorY);
+			CursorBad = false;
+			info.x = info.y = 0;
+			info.button0 = true;
+		}
+		else if (!ps.mActionButton)
+		{
+			lastPos = GsVec2D<float>(-1.0f, -1.0f);
+		}
+	}
+
 	if (info.x || info.y || CursorBad)
 	{
 		CursorX += info.x;

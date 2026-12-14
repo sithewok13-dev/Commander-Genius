@@ -9,6 +9,10 @@
 #include <base/CInput.h>
 #include <base/GsTimer.h>
 #include <engine/core/CBehaviorEngine.h>
+#include <engine/core/menu/SaveMenu.h>
+#include <engine/core/menu/LoadMenu.h>
+#include <widgets/GsMenuController.h>
+#include <base/GsEventContainer.h>
 #include <SDL.h>
 
 #include <algorithm>
@@ -99,8 +103,21 @@ extern "C" void KeenTouch_ApplyInput(void)
         mode = KT_MODE_NONE;
     }
 
-    const unsigned int now = KeenTouchView_Frame(mode) | sPendingPulses;
+    unsigned int now = KeenTouchView_Frame(mode) | sPendingPulses;
     sPendingPulses = 0;
+
+    // A tap on SAVE or LOAD opens the game's own save / load menu, styled
+    // for the game being played (Keen 1-3 or Keen 4-6; Keen Dreams has no
+    // SAVE / LOAD buttons)
+    if (now & (KT_CMD_SAVEMENU | KT_CMD_LOADMENU))
+    {
+        const Style style = (gBehaviorEngine.getEpisode() <= 3) ? Style::VORTICON : Style::GALAXY;
+        if (now & KT_CMD_SAVEMENU)
+            gEventManager.add(new OpenMenuEvent(new CSaveMenu(style)));
+        else
+            gEventManager.add(new OpenMenuEvent(new CLoadMenu(style)));
+    }
+    now &= ~(unsigned int)(KT_CMD_SAVEMENU | KT_CMD_LOADMENU);
 
     // Only what changed is written, so the keyboard and a game controller
     // keep working alongside the touches. A pulse (a tap, a finished hold)

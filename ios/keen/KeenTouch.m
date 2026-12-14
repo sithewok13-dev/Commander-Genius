@@ -175,7 +175,7 @@ static void KT_DrawKeyboard(CGPoint c, UIColor *color)
     const KT_Button *btn = &_kt.btn[b];
     if (!btn->shown) continue;
     const BOOL down = KT_ButtonDown(&_kt, b);
-    const CGFloat alpha = down ? 1.0 : KT_IDLE_ALPHA;
+    const CGFloat alpha = down ? KT_PressedAlpha(&_kt) : KT_IdleAlpha(&_kt);
     const CGPoint c = CGPointMake(btn->x, btn->y);
     UIBezierPath *circle = [UIBezierPath bezierPathWithArcCenter:c radius:btn->radius startAngle:0 endAngle:2 * M_PI clockwise:YES];
     [[UIColor colorWithWhite:down ? 0.45 : 0.15 alpha:0.55 * alpha] setFill];
@@ -189,6 +189,7 @@ static void KT_DrawKeyboard(CGPoint c, UIColor *color)
     } else {
       NSString *label = @(btn->label);
       if (b == KT_BTN_TRAYFPS && _kt.showFps) label = @"FPS\nON";
+      if (b == KT_BTN_TRAYOPACITY) label = [NSString stringWithFormat:@"BUTTONS\n%d%%", KT_OpacityPercent(&_kt)];
       KT_DrawLabel(label, c, btn->radius >= 40 ? 15 : btn->radius >= 30 ? 12 : 8.5, text);
     }
     // QUICK SAVE, QUICK LOAD and MENU: a ring fills round the button while held
@@ -221,7 +222,7 @@ static void KT_DrawKeyboard(CGPoint c, UIColor *color)
     }
     // centred under the tray, but kept inside the safe area on the right
     const CGFloat w = [label sizeWithAttributes:@{ NSFontAttributeName : [UIFont boldSystemFontOfSize:11] }].width;
-    const CGFloat midX = fmin((_kt.btn[KT_BTN_TRAYFPS].x + _kt.btn[KT_BTN_TRAYKEYS].x) * 0.5, _kt.right - w * 0.5);
+    const CGFloat midX = fmin(_kt.btn[KT_BTN_TRAYOPACITY].x, _kt.right - w * 0.5);
     KT_DrawLabel(label, CGPointMake(midX, _kt.versionY), 11, [UIColor colorWithWhite:1 alpha:0.55]);
   }
 
@@ -256,10 +257,38 @@ static void KT_Attach(void)
   [_overlay setNeedsLayout];
 }
 
+// Settings kept across launches (house standard: each app its own)
+#define KT_DEFAULTS_FPS @"keenTouchShowFps"
+#define KT_DEFAULTS_OPACITY @"keenTouchOpacity"
+static int _savedFps = -1, _savedOpacity = -1;
+
+static void KT_LoadSettings(void)
+{
+  NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
+  _kt.showFps = [d boolForKey:KT_DEFAULTS_FPS] ? 1 : 0;
+  if ([d objectForKey:KT_DEFAULTS_OPACITY]) {
+    const NSInteger step = [d integerForKey:KT_DEFAULTS_OPACITY];
+    if (step >= 0 && step < KT_OPACITY_STEPS) _kt.opacityStep = (int)step;
+  }
+  _savedFps = _kt.showFps;
+  _savedOpacity = _kt.opacityStep;
+}
+
+static void KT_SaveSettingsIfChanged(void)
+{
+  if (_kt.showFps == _savedFps && _kt.opacityStep == _savedOpacity) return;
+  NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
+  [d setBool:_kt.showFps != 0 forKey:KT_DEFAULTS_FPS];
+  [d setInteger:_kt.opacityStep forKey:KT_DEFAULTS_OPACITY];
+  _savedFps = _kt.showFps;
+  _savedOpacity = _kt.opacityStep;
+}
+
 unsigned int KeenTouchView_Frame(int mode)
 {
   if (!_ktInit) {
     KT_Init(&_kt);
+    KT_LoadSettings();
     _ktInit = 1;
   }
   // Video settings recreate SDL's window: move to the new one, letting go of
@@ -301,6 +330,7 @@ unsigned int KeenTouchView_Frame(int mode)
       [_overlay setNeedsDisplay];
     }
   }
+  KT_SaveSettingsIfChanged();
   return KT_TakeCommands(&_kt);
 }
 

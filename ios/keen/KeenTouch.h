@@ -5,9 +5,12 @@
    - a move stick under the left thumb (left / right walk, up enters doors
      and looks up, down looks down),
    - JUMP, POGO and FIRE in the right thumb's cluster,
-   - STATUS at the top left; QUICK SAVE, QUICK LOAD (0.3 s holds with a ring)
-     and MENU (tap: the game's menu; 0.45 s hold: the tray) at the top right,
-   - MENU's tray: FPS and the keyboard (for the sithewok cheat), with the
+   - STATUS, SAVE, LOAD and MENU in the top-right row (clear of the games'
+     HUDs, which sit top left). SAVE / LOAD: a tap opens the game's save /
+     load menu; a 0.3 s hold (with a ring) quick saves / quick loads. MENU:
+     tap: the game's menu; 0.45 s hold: the tray,
+   - MENU's tray: FPS, BUTTONS (opacity) and the keyboard (for the
+     sithewok cheat), with the
      app's build stamp under it.
 
    KeenTouchCore.c is plain C (no UIKit) so the Linux test drives the very
@@ -33,7 +36,7 @@ enum { KT_MODE_NONE = 0, KT_MODE_LEVEL = 1, KT_MODE_MAP = 2,
 enum {
   KT_BTN_FIRE, KT_BTN_JUMP, KT_BTN_POGO,
   KT_BTN_STATUS, KT_BTN_QUICKSAVE, KT_BTN_QUICKLOAD, KT_BTN_MENU,
-  KT_BTN_TRAYFPS, KT_BTN_TRAYKEYS, /* MENU's tray, left to right */
+  KT_BTN_TRAYFPS, KT_BTN_TRAYOPACITY, KT_BTN_TRAYKEYS, /* MENU's tray, left to right */
   KT_BTN_COUNT
 };
 
@@ -42,7 +45,10 @@ enum {
   KT_CMD_LEFT = 1 << 0, KT_CMD_RIGHT = 1 << 1, KT_CMD_UP = 1 << 2, KT_CMD_DOWN = 1 << 3,
   KT_CMD_JUMP = 1 << 4, KT_CMD_POGO = 1 << 5, KT_CMD_FIRE = 1 << 6,
   KT_CMD_STATUS = 1 << 7, KT_CMD_QUICKSAVE = 1 << 8, KT_CMD_QUICKLOAD = 1 << 9,
-  KT_CMD_MENU = 1 << 10
+  KT_CMD_MENU = 1 << 10,
+  /* Not input commands: a tap on SAVE / LOAD opens the game's own save /
+     load menu (KeenTouchGame.cpp turns these into menu events) */
+  KT_CMD_SAVEMENU = 1 << 11, KT_CMD_LOADMENU = 1 << 12
 };
 
 #define KT_MAX_TOUCHES 10
@@ -72,6 +78,7 @@ typedef struct {
   int mode;
   int trayOpen;
   int showFps;
+  int opacityStep;       /* index into the button opacities (KT_IdleAlpha) */
   KT_Touch touch[KT_MAX_TOUCHES];
   int stickTouch;   /* index into touch[], -1: none */
   float stickX, stickY;  /* where the stick appeared */
@@ -82,7 +89,11 @@ typedef struct {
 } KT_State;
 
 /* Shared numbers (house standard) */
-#define KT_IDLE_ALPHA 0.65
+/* Untouched buttons' opacity, chosen with the tray's BUTTONS button: very
+   light to fully visible; the house default is 65%. A touched button shows
+   brighter (KT_PressedAlpha). */
+#define KT_OPACITY_STEPS 6
+#define KT_OPACITY_DEFAULT 3 /* 65% */
 #define KT_TOUCH_SLOP 6.0f
 #define KT_STICK_ZONE 0.42f
 #define KT_STICK_RADIUS 60.0f
@@ -110,6 +121,10 @@ void KT_Tick(KT_State *s, double t);
 /* How far (0..1) a hold has run, for its ring; -1: no ring */
 float KT_HoldProgress(const KT_State *s, int button, double t);
 int KT_ButtonDown(const KT_State *s, int button);
+float KT_IdleAlpha(const KT_State *s);
+float KT_PressedAlpha(const KT_State *s);
+/* The opacity's label percentage, e.g. 65 */
+int KT_OpacityPercent(const KT_State *s);
 /* Commands held now, plus the pulses not read yet (which this clears) */
 unsigned int KT_TakeCommands(KT_State *s);
 

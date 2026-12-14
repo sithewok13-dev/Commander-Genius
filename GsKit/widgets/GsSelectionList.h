@@ -62,6 +62,13 @@ protected:
     // If enabled, the scroll position follows the selected item.
     // (Useful when browsing the list using keys)
     bool mFollowSelectedItem = false;
+
+    // Added: Keen for iOS. Dragging the list with a finger (or the mouse)
+    // scrolls it; a drag doesn't select the item it started on.
+    bool mDragDown = false;      // the pointer went down on the list
+    bool mDragging = false;      // ...and has moved far enough to scroll
+    float mDragStartY = 0.0f;    // where it went down (screen, 0..1)
+    float mDragStartScroll = 0.0f;
 };
 
 #endif // GSSELECTIONLIST_H

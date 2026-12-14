@@ -167,7 +167,8 @@ void DreamsDosIntro::pumpEvent(const std::shared_ptr<CEvent> &evPtr)
 
 void DreamsDosIntro::ponder(const float deltaT)
 {
-    if( gInput.getPressedAnyCommand() )
+    // Added: Keen for iOS. A tap (or click) counts as "press a key" too
+    if( gInput.getPressedAnyCommand() || gInput.mouseClicked() )
     {
         gEventManager.add( new SwitchToIntro );
         gInput.flushAll();

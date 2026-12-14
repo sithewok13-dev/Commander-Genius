@@ -76,7 +76,8 @@ void DreamsIntro::ponder(const float deltaT)
     {
         mTimer--;
 
-        if(gInput.getPressedAnyCommand())
+        // Added: Keen for iOS. A tap (or click) counts as a key press too
+        if(gInput.getPressedAnyCommand() || gInput.mouseClicked())
         {
             gEventManager.add( new LaunchControlPanel );
             mTimer = 0;
