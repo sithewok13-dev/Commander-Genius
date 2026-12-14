@@ -1,3 +1,44 @@
+# Commander Keen for iPhone and iPad (Commander Genius)
+
+Play **Commander Keen 1 to 6** and **Keen Dreams** on iPhone and iPad, with touch controls made for them. It's an unofficial port of [Commander Genius](https://gitlab.com/Dringgstein/Commander-Genius), the open-source engine for the Keen games by Gerstrong and friends.
+
+<img src="https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen4-shadowlands.png" width="100%" alt="Keen 4, the Shadowlands: Keen on a grassy path under giant gnarled trees, raindrops falling">
+
+**You need the games' own DOS files. None are included.** *Commander Keen* on [Steam](https://store.steampowered.com/app/9180/) or the *Commander Keen Complete Pack* on [GOG](https://www.gog.com/en/game/commander_keen_complete_pack) has Keen 1 to 5; Keen 6 and Keen Dreams need their original DOS files. The free shareware episodes of Keen 1 and Keen 4 work too.
+
+## Install
+
+You need an iPhone or iPad with iOS 15 or newer. The app isn't on the App Store, so you install it yourself ("sideloading"):
+
+1. Download `Keen-ios.ipa` from the [releases page](https://github.com/sithewok13-dev/Commander-Genius/releases/latest) and install it with Feather, Sideloadly, AltStore or SideStore.
+2. Open **Keen** once (it says it found no games: that's expected).
+3. Copy each game's folder into *Files > On My iPhone > Keen > games*, one folder per game, and open Keen again. [More on the files](https://github.com/sithewok13-dev/Commander-Genius/blob/ios/ios/RELEASE_NOTES.md#install)
+
+## Cool features
+
+- **Seven games in one app:** Keen 1 to 3 (*Invasion of the Vorticons*), Keen 4 and 5 (*Goodbye, Galaxy!*), Keen 6 (*Aliens Ate My Babysitter!*) and *Keen Dreams*, picked from a list.
+- **Touch controls made for Keen:** a stick under your left thumb, JUMP, POGO and FIRE under your right. Keen Dreams gets THROW for flower power.
+- **STATUS** for the status screen and Keen 4 to 6's wrist computer.
+- **SAVE and LOAD:** a tap opens the save or load menu; a short hold quick saves or quick loads.
+- **Keen Dreams v1.93** starts (Commander Genius only knew v1.13 before).
+- **The cheat** (`sithewok`): every item and invincible, plus walk through walls and endless jumps.
+- **See-through buttons** and an FPS readout in MENU's tray.
+
+## More
+
+- **[Release notes and full guide](https://github.com/sithewok13-dev/Commander-Genius/blob/ios/ios/RELEASE_NOTES.md):** installing, copying your games, every control.
+- **Sorry about the bugs.** It's an unofficial first release with little testing: expect bugs, and keep a copy of your saves. Commander Genius's multiplayer (several Keens on one device) hasn't been tested on iPhone. Found a bug? [Report it here](https://github.com/sithewok13-dev/Commander-Genius/issues), not to Commander Genius.
+- **Thank you** to Gerstrong, who has made Commander Genius since 2008, everyone who has helped him, and NY00123, whose RefKeen code runs Keen Dreams.
+
+<p>
+<img src="https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen6-action.png" width="49%" alt="Keen 6: Keen on a pink ledge in a blue alien base, points floating up from a pickup">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen5-omegamatic.png" width="49%" alt="Keen 5, the Omegamatic: Keen beside a robot arm in a red and purple machine room">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen1-mars.png" width="49%" alt="Keen 1 on Mars: blue crystal blocks, red mushrooms and a one-eyed Yorp">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen-dreams.png" width="49%" alt="The Keen Dreams title screen: Keen in bed, menaced by a giant potato and a carrot">
+</p>
+
+---
+
 # Commander Genius
 
 [![pipeline status](https://gitlab.com/Dringgstein/Commander-Genius/badges/master/pipeline.svg)](https://gitlab.com/Dringgstein/Commander-Genius/-/commits/master)
