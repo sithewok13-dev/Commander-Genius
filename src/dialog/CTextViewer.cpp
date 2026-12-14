@@ -5,6 +5,8 @@
  *      Author: gerstrong
  */
 
+#include <cmath>
+#include <base/PointDevice.h>
 #include <fstream>
 
 #include <base/CInput.h>
@@ -228,6 +230,34 @@ void CTextViewer::ponder(const float deltaT)
 	 
 	 if(gInput.getPressedKey(KQUIT) || gInput.getPressedKey(KQ) || gInput.getPressedCommand(IC_BACK) )
 		 m_mustclose = true;	 
+
+	 // Added: Keen for iOS. Drag the text with a finger to scroll it; a
+	 // tap that didn't scroll closes it (like Escape)
+	 {
+		 const GsPointingState &ps = gPointDevice.mPointingState;
+		 const bool down = ps.mActionButton > 0;
+		 if(down && !mTouchDown)
+		 {
+			 mTouchMoved = false;
+			 mTouchLastY = ps.mPos.y;
+			 mTouchAcc = 0.0f;
+		 }
+		 else if(down)
+		 {
+			 // in screen lines of 200
+			 mTouchAcc += (ps.mPos.y - mTouchLastY) * 200.0f;
+			 mTouchLastY = ps.mPos.y;
+			 if(std::abs(mTouchAcc) >= 4.0f)
+				 mTouchMoved = true;
+			 while(mTouchAcc <= -4.0f) { scrollDown(); mTouchAcc += 4.0f; }
+			 while(mTouchAcc >= 4.0f) { scrollUp(); mTouchAcc -= 4.0f; }
+		 }
+		 else if(mTouchDown && !mTouchMoved)
+		 {
+			 m_mustclose = true;
+		 }
+		 mTouchDown = down;
+	 }
 }
 
 

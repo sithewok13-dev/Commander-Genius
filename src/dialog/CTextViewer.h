@@ -64,6 +64,12 @@ private:
 	bool m_mustclose;
 	int m_timer;
 
+	// Added: Keen for iOS. Drag to scroll, tap to close (as Escape)
+	bool mTouchDown = false;
+	bool mTouchMoved = false;
+	float mTouchLastY = 0.0f;
+	float mTouchAcc = 0.0f;
+
     GsSurface mTextVSfc;
 };
 

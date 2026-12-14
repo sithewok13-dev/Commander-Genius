@@ -458,7 +458,8 @@ void CPlayGameVorticon::_ponder(const float deltaT)
     {
         if( mpGameoverBmp )
         {
-            if( gInput.getPressedAnyCommand() )
+            // Added: Keen for iOS. A tap (or click) counts as a key press too
+            if( gInput.getPressedAnyCommand() || gInput.mouseClicked() )
             {
                 CHighScores *pHighScores = new CHighScores();
                 pHighScores->init();

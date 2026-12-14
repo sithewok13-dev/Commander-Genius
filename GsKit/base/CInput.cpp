@@ -908,6 +908,13 @@ void CInput::pollEvents()
     // Semaphore
     SDL_SemWait( mpPollSem );
 
+#ifdef KEEN_IOS_TOUCH
+    // Added: Keen for iOS. A tap is for the game step right after it: one
+    // nobody used by then (say, on empty screen during play) mustn't
+    // linger and later skip a "press a key" screen the moment it opens.
+    m_EventList.clear();
+#endif
+
 #ifdef USE_VIRTUALPAD
     if(mpVirtPad && mVPadConfigState)
     {

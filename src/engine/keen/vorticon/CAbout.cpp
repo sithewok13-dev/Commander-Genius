@@ -154,7 +154,8 @@ void CAbout::init()
 
 void CAbout::ponder()
 {
-    if(gInput.getPressedAnyKey() || gInput.getPressedAnyCommand())
+    // Added: Keen for iOS. A tap (or click) counts as a key press too
+    if(gInput.getPressedAnyKey() || gInput.getPressedAnyCommand() || gInput.mouseClicked())
         m_destroy_me=true;
 }
 

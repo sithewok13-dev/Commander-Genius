@@ -5,6 +5,7 @@
  *      Author: gerstrong
  */
 
+#include <SDL.h>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -224,7 +225,8 @@ void CHighScores::render()
 
 void CHighScores::processShowing()
 {
-	if(gInput.getPressedAnyCommand())
+	// Added: Keen for iOS. A tap (or click) closes it too
+	if(gInput.getPressedAnyCommand() || gInput.mouseClicked())
 		m_destroy_me=true;
 }
 
@@ -232,6 +234,11 @@ void CHighScores::processWriting()
 {
 
 #ifndef NOKEYBOARD
+#ifdef KEEN_IOS_TOUCH
+	// Added: Keen for iOS. Bring up the iPhone's keyboard to type the name
+	if(!SDL_IsTextInputActive())
+		SDL_StartTextInput();
+#endif
 	// Get the input
 	if(gInput.getPressedIsTypingKey() && (m_Name[m_Place].length() < 13))
 	{
@@ -243,8 +250,13 @@ void CHighScores::processWriting()
 		m_Name[m_Place].erase(m_Name[m_Place].length()-1);
 	}
 	
-	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) )
+	// Added: Keen for iOS. A tap on the screen (outside the keyboard) also
+	// finishes the name
+	if( gInput.getPressedCommand(IC_STATUS) || gInput.getPressedKey(KENTER) || gInput.mouseClicked() )
 	{
+#ifdef KEEN_IOS_TOUCH
+		SDL_StopTextInput();
+#endif
 		// Save the Table and change to show mode, which can be closed by any other key
 		saveHighScoreTable();
 		mp_process = &CHighScores::processShowing;

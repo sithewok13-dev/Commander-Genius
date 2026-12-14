@@ -103,7 +103,8 @@ void CPreviews::processPreviewScene()
     // This will show a scene of the preview scenes
     mp_StaticScene->ponder();
 
-    if( mp_StaticScene->mustclose() || gInput.getPressedAnyCommand() )
+    // Added: Keen for iOS. A tap (or click) counts as a key press too
+    if( mp_StaticScene->mustclose() || gInput.getPressedAnyCommand() || gInput.mouseClicked() )
         openNextScene();
 }
 
