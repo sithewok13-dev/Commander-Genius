@@ -200,7 +200,11 @@ void GsSelectionList::processPointingStateRel(const GsRect<float> &rect)
     const GsPointingState &ps = gPointDevice.mPointingState;
     const bool down = (ps.mActionButton > 0);
     const auto frameRect = absRect.transformed(mScrollingFrame.getRect());
-    if(down && !mDragDown && frameRect.HasPoint(ps.mPos))
+    // only a press that starts on the list (not a finger sliding in from
+    // the scroll bar or elsewhere)
+    const bool newPress = down && !mWasDown;
+    mWasDown = down;
+    if(newPress && !mDragDown && frameRect.HasPoint(ps.mPos))
     {
         mDragDown = true;
         mDragging = false;
@@ -244,7 +248,6 @@ void GsSelectionList::processPointingStateRel(const GsRect<float> &rect)
         {
             mDragging = false;
         }
-        mScrollbar.processPointingStateRel(absRect);
         return;
     }
 

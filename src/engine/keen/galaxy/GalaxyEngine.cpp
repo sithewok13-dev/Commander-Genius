@@ -142,8 +142,8 @@ void GalaxyEngine::ponder(const float deltaT)
 #ifdef KEEN_IOS_TOUCH
         // Added: Keen for iOS. The wrist computer's pages are read with the
         // arrows, JUMP, STATUS and MENU, so the touch controls stay
-        // (shown as on the map)
-        KeenTouch_SeenMode(2);
+        // (KT_MODE_WRIST: without SAVE / LOAD)
+        KeenTouch_SeenMode(5);
 #endif
         mpComputerWrist->ponder(deltaT);
         return;

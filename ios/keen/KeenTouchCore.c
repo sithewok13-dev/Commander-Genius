@@ -36,7 +36,7 @@ static int IsCluster(int b) { return b == KT_BTN_FIRE || b == KT_BTN_JUMP || b =
 static unsigned int ClusterCmd(int b) { return b == KT_BTN_FIRE ? KT_CMD_FIRE : b == KT_BTN_JUMP ? KT_CMD_JUMP : KT_CMD_POGO; }
 
 static int IsLevel(int mode) { return mode == KT_MODE_LEVEL || mode == KT_MODE_DREAMS_LEVEL; }
-static int IsMap(int mode) { return mode == KT_MODE_MAP || mode == KT_MODE_DREAMS_MAP; }
+static int IsMap(int mode) { return mode == KT_MODE_MAP || mode == KT_MODE_DREAMS_MAP || mode == KT_MODE_WRIST; }
 static int IsDreams(int mode) { return mode == KT_MODE_DREAMS_LEVEL || mode == KT_MODE_DREAMS_MAP; }
 
 static void UpdateShown(KT_State *s)
@@ -48,8 +48,8 @@ static void UpdateShown(KT_State *s)
   /* on a map JUMP enters the level Keen stands on */
   s->btn[KT_BTN_JUMP].shown = any;
   s->btn[KT_BTN_STATUS].shown = any;
-  s->btn[KT_BTN_QUICKSAVE].shown = any && !dreams;
-  s->btn[KT_BTN_QUICKLOAD].shown = any && !dreams;
+  s->btn[KT_BTN_QUICKSAVE].shown = any && !dreams && s->mode != KT_MODE_WRIST;
+  s->btn[KT_BTN_QUICKLOAD].shown = any && !dreams && s->mode != KT_MODE_WRIST;
   s->btn[KT_BTN_MENU].shown = any;
   s->btn[KT_BTN_TRAYFPS].shown = any && s->trayOpen;
   s->btn[KT_BTN_TRAYOPACITY].shown = any && s->trayOpen;
@@ -372,7 +372,13 @@ int KT_ButtonDown(const KT_State *s, int b)
 
 unsigned int KT_TakeCommands(KT_State *s)
 {
-  const unsigned int c = s->held | s->pulses;
+  unsigned int c = s->held | s->pulses;
+  /* Never a save and a load at once (two fingers, or a hold finishing as
+     the other lifts): the save wins */
+  if (c & (KT_CMD_QUICKSAVE | KT_CMD_SAVEMENU))
+    c &= ~(unsigned int)(KT_CMD_QUICKLOAD | KT_CMD_LOADMENU);
+  if (c & KT_CMD_QUICKSAVE)
+    c &= ~(unsigned int)KT_CMD_SAVEMENU;
   s->pulses = 0;
   return c;
 }

@@ -109,7 +109,9 @@ extern "C" void KeenTouch_ApplyInput(void)
     // A tap on SAVE or LOAD opens the game's own save / load menu, styled
     // for the game being played (Keen 1-3 or Keen 4-6; Keen Dreams has no
     // SAVE / LOAD buttons)
-    if (now & (KT_CMD_SAVEMENU | KT_CMD_LOADMENU))
+    // Only when no menu is open already (a quick second tap must not stack
+    // a second menu, and the controls stay up a few frames after one opens)
+    if ((now & (KT_CMD_SAVEMENU | KT_CMD_LOADMENU)) && gMenuController.empty())
     {
         const Style style = (gBehaviorEngine.getEpisode() <= 3) ? Style::VORTICON : Style::GALAXY;
         if (now & KT_CMD_SAVEMENU)

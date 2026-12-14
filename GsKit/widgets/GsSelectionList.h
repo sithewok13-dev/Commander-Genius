@@ -66,6 +66,7 @@ protected:
     // Added: Keen for iOS. Dragging the list with a finger (or the mouse)
     // scrolls it; a drag doesn't select the item it started on.
     bool mDragDown = false;      // the pointer went down on the list
+    bool mWasDown = false;       // the pointer was down last frame
     bool mDragging = false;      // ...and has moved far enough to scroll
     float mDragStartY = 0.0f;    // where it went down (screen, 0..1)
     float mDragStartScroll = 0.0f;

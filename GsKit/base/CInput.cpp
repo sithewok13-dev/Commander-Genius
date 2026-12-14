@@ -1003,6 +1003,16 @@ void CInput::pollEvents()
             break;
 
 #if SDL_VERSION_ATLEAST(2, 0, 0)
+#ifdef KEEN_IOS_TOUCH
+        // Added: Keen for iOS. SDL also sends every touch as mouse events,
+        // which this code already handles with the right coordinates; the
+        // finger events below would add a second press, release and (with
+        // unscaled coordinates) a wrong position for each touch.
+        case SDL_FINGERDOWN:
+        case SDL_FINGERUP:
+        case SDL_FINGERMOTION:
+            break;
+#else
         case SDL_FINGERDOWN:
         {
 #ifdef USE_VIRTUALPAD
@@ -1100,6 +1110,7 @@ void CInput::pollEvents()
             }
         }
         break;
+#endif // KEEN_IOS_TOUCH
 
         case SDL_WINDOWEVENT:
             if(Event.window.event == SDL_WINDOWEVENT_RESIZED)

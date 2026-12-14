@@ -190,7 +190,7 @@ static void KT_DrawKeyboard(CGPoint c, UIColor *color)
       NSString *label = @(btn->label);
       if (b == KT_BTN_TRAYFPS && _kt.showFps) label = @"FPS\nON";
       if (b == KT_BTN_TRAYOPACITY) label = [NSString stringWithFormat:@"BUTTONS\n%d%%", KT_OpacityPercent(&_kt)];
-      KT_DrawLabel(label, c, btn->radius >= 40 ? 15 : btn->radius >= 30 ? 12 : 8.5, text);
+      KT_DrawLabel(label, c, btn->radius >= 40 ? 15 : btn->radius >= 30 ? 12 : b == KT_BTN_TRAYOPACITY ? 7 : 8.5, text);
     }
     // QUICK SAVE, QUICK LOAD and MENU: a ring fills round the button while held
     const float f = KT_HoldProgress(&_kt, b, now);

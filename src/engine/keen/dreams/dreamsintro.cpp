@@ -60,6 +60,9 @@ DreamsIntro::DreamsIntro()
 
 bool DreamsIntro::start()
 {
+    // Added: Keen for iOS. Taps still queued from the game list must not
+    // count as "press a key" here
+    gInput.flushAll();
     ingame = false;
     return true;
 }
