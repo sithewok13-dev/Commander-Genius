@@ -32,8 +32,9 @@ enum { KT_MODE_NONE = 0, KT_MODE_LEVEL = 1, KT_MODE_MAP = 2,
        /* Keen Dreams: no pogo stick (FIRE throws flower power, labelled
           THROW), and the engine has no quick save or quick load there */
        KT_MODE_DREAMS_LEVEL = 3, KT_MODE_DREAMS_MAP = 4,
-       /* Keen 4-6's wrist computer: stick, JUMP, STATUS, MENU only (no
-          saving or loading while it is open) */
+       /* a screen run by the stick and JUMP (Keen 4-6's wrist computer,
+          Keen Dreams' "Try Again / Exit" box): stick, JUMP, STATUS, MENU
+          only, no saving or loading */
        KT_MODE_WRIST = 5 };
 
 enum {

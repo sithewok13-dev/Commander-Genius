@@ -18,6 +18,7 @@
 
 // KD_PLAY.C
 
+#include <base/PointDevice.h>
 #include <base/CInput.h>
 
 #include "engine/keen/dreams/dreamsengine.h"
@@ -1972,6 +1973,7 @@ void GameFinale (void)
 
 int mSelection = 0;
 int mTop, mBottom;
+static bool mDeathTapDown = false; // Added: Keen for iOS (a tap on a choice)
 
 void HandleDeath_Init (void)
 {
@@ -2003,10 +2005,16 @@ void HandleDeath_Init (void)
     VW_UpdateScreen ();
 
     mSelection = 0;
+    mDeathTapDown = false;
 }
 
 void HandleDeath_Loop (void)
 {
+#ifdef KEEN_IOS_TOUCH
+    // Added: Keen for iOS. This box runs outside the play loop, so report
+    // it too: the touch controls stay (stick up / down picks, JUMP takes it)
+    KeenTouch_SeenMode(5);
+#endif
 
     id0_unsigned_t y, color;
 
@@ -2052,6 +2060,28 @@ void HandleDeath_Loop (void)
 		}
 
 		IN_ReadControl(0,&c);		// get player input
+
+        // Added: Keen for iOS. A tap (or click) on a choice takes it
+        {
+            const GsPointingState &ps = gPointDevice.mPointingState;
+            const bool down = ps.mActionButton > 0;
+            if (mDeathTapDown && !down)
+            {
+                const int y = int(ps.mPos.y * 200.0f);
+                if (y >= mTop && y <= mTop + 13)
+                {
+                    mSelection = 0;
+                    c.button0 = 1;
+                }
+                else if (y >= mBottom && y <= mBottom + 13)
+                {
+                    mSelection = 1;
+                    c.button0 = 1;
+                }
+            }
+            mDeathTapDown = down;
+        }
+
         if (c.button0 || c.button1
             || LastScan == sc_Return
             || LastScan == sc_Space)
