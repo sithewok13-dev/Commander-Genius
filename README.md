@@ -10,7 +10,13 @@ Play **Commander Keen 1 to 6** and **Keen Dreams** on iPhone and iPad, with touc
 
 You need an iPhone or iPad with iOS 15 or newer. The app isn't on the App Store, so you install it yourself ("sideloading"):
 
-1. Download `Keen-ios.ipa` from the [releases page](https://github.com/sithewok13-dev/Commander-Genius/releases/latest) and install it with Feather, Sideloadly, AltStore or SideStore.
+1. **SideStore or AltStore (updates come by themselves):** go to *Sources*, tap **+**, paste this address, then install **Keen** from it:
+
+   ```
+   https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/packaging/ios/altstore-source.json
+   ```
+
+   **Or Feather, Sideloadly or another signing tool:** download `Keen-ios.ipa` from the [releases page](https://github.com/sithewok13-dev/Commander-Genius/releases/latest) and sign it with your tool.
 2. Open **Keen** once (it says it found no games: that's expected).
 3. Copy each game's folder into *Files > On My iPhone > Keen > games*, one folder per game, and open Keen again. [More on the files](https://github.com/sithewok13-dev/Commander-Genius/blob/ios/ios/RELEASE_NOTES.md#install)
 

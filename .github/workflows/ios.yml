@@ -170,7 +170,9 @@ jobs:
       if: env.RELEASE_TAG != ''
       uses: actions/checkout@v4
       with:
-        sparse-checkout: ios/RELEASE_NOTES.md
+        sparse-checkout: |
+          ios/RELEASE_NOTES.md
+          packaging/ios/update_altstore_source.py
         sparse-checkout-cone-mode: false
         persist-credentials: false
 
@@ -243,3 +245,50 @@ jobs:
         make_latest: ${{ steps.rel.outputs.latest }}
         files: release/*.ipa
         fail_on_unmatched_files: true
+
+    # The AltStore / SideStore source (packaging/ios/altstore-source.json)
+    # gets the release just published: its size, SHA-256, date, download link
+    # and a summary of the notes (packaging/ios/update_altstore_source.py),
+    # committed to ios. A push by GITHUB_TOKEN starts no workflow run (and the
+    # message says [skip ci]), so this publishes no new ios-latest.
+    # continue-on-error: if anything here fails, the release (already out)
+    # still counts as a success.
+    - name: Add the release to the AltStore / SideStore source
+      if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG != ''
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_BRANCH: ios
+      run: |
+        set -euo pipefail
+        trap 'echo "::warning::The AltStore / SideStore source was not updated for ${RELEASE_TAG}. The release itself is published; add it to packaging/ios/altstore-source.json by hand."' ERR
+        SRC="$RUNNER_TEMP/altstore-source"
+        rm -rf "$SRC"
+        git clone --quiet --depth 1 --branch "$SOURCE_BRANCH" \
+          "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$SRC"
+        git -C "$SRC" config user.name "github-actions[bot]"
+        git -C "$SRC" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        for attempt in 1 2 3; do
+          # The script and the notes come from the commit just built; the
+          # source file from the newest ios
+          python3 -I packaging/ios/update_altstore_source.py \
+            --source "$SRC/packaging/ios/altstore-source.json" \
+            --tag "$RELEASE_TAG" --notes ios/RELEASE_NOTES.md \
+            --ipa release/Keen-ios.ipa
+          if git -C "$SRC" diff --quiet; then
+            echo "The source already has ${RELEASE_TAG}"
+            break
+          fi
+          git -C "$SRC" commit --quiet -am "iOS: add ${RELEASE_TAG} to the AltStore / SideStore source [skip ci]"
+          if git -C "$SRC" push --quiet origin "HEAD:${SOURCE_BRANCH}"; then
+            echo "Added ${RELEASE_TAG} to the source on ${SOURCE_BRANCH}"
+            break
+          fi
+          if [ "$attempt" = 3 ]; then
+            false # gives up (the warning above)
+          fi
+          # Someone pushed in between: start again from the new branch head
+          git -C "$SRC" fetch --quiet --depth 1 origin "$SOURCE_BRANCH"
+          git -C "$SRC" reset --quiet --hard FETCH_HEAD
+        done
+        rm -rf "$SRC"

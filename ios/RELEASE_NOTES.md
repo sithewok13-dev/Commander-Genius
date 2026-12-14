@@ -111,7 +111,7 @@ This iOS build is unofficial and not supported by them: please report its bugs [
 
 The app isn't on the App Store, so you install it yourself ("sideloading"):
 
-1. Download `Keen-ios.ipa` below and install it with Feather, Sideloadly, AltStore or SideStore.
+1. In SideStore or AltStore, add this source (*Sources*, **+**) and install **Keen** from it; updates then come by themselves: `https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/packaging/ios/altstore-source.json`. Or download `Keen-ios.ipa` below and install it with Feather, Sideloadly or another signing tool.
 2. Open **Keen** once. It makes its folder and says it found no games: that's expected.
 3. On your computer, find each game's folder (the one with `KEEN1.EXE`, `KEEN4E.EXE`, `KDREAMS.EXE` and so on). Copy the folders into *Files > On My iPhone > Keen > games*, one folder per game (for example `games/KEEN1`, `games/KEEN4`). AirDrop, iCloud Drive or a cable all work.
 4. Open Keen again and pick a game from the list.

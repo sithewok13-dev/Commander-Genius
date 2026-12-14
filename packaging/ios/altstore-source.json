@@ -1,0 +1,77 @@
+{
+  "name": "Keen for iPhone (unofficial)",
+  "identifier": "io.github.sithewok13.keen.source",
+  "subtitle": "Commander Keen 1-6 and Keen Dreams on iPhone and iPad, on Commander Genius",
+  "description": "An unofficial port of Commander Genius, the open-source Commander Keen engine, to iPhone and iPad, with touch controls. It plays Commander Keen 1 to 6 and Keen Dreams.\n\nYou need the games' own DOS files. No game files are included.\n\nGuide and bug reports: https://github.com/sithewok13-dev/Commander-Genius/tree/ios\n\nNot affiliated with or endorsed by id Software, Bethesda, Softdisk or the Commander Genius project.",
+  "iconURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/vfsroot/cglogo512.png",
+  "website": "https://github.com/sithewok13-dev/Commander-Genius/tree/ios",
+  "tintColor": "#2e9e3e",
+  "apps": [
+    {
+      "name": "Keen",
+      "bundleIdentifier": "io.github.sithewok13.keen",
+      "developerName": "sithewok13-dev",
+      "subtitle": "Commander Keen 1-6 and Keen Dreams with touch controls",
+      "localizedDescription": "Play Commander Keen 1 to 6 and Keen Dreams on iPhone and iPad. It's an unofficial port of Commander Genius, the open-source Keen engine by Gerstrong and its contributors.\n\n- Seven games in one app: Keen 1 to 3, Keen 4 and 5, Keen 6 and Keen Dreams, picked from a list.\n- Touch controls: a stick under your left thumb, JUMP, POGO and FIRE under your right (THROW in Keen Dreams).\n- STATUS for the status screen and Keen 4 to 6's wrist computer.\n- SAVE and LOAD: a tap opens the menu, a short hold quick saves or quick loads.\n- Keen Dreams v1.13 and v1.93.\n- A cheat (sithewok): every item, invincible, walk through walls, endless jumps.\n- See-through buttons and an FPS readout.\n\nYou need the games' own DOS files (Commander Keen on Steam or GOG has Keen 1 to 5; the Keen 1 and Keen 4 shareware is free). No game files are included. Open the app once, then copy each game's folder into Files > On My iPhone > Keen > games.\n\nIt's a first release: expect bugs, and back up your saves.\n\nGuide: https://github.com/sithewok13-dev/Commander-Genius/tree/ios\n\nNot affiliated with or endorsed by id Software, Bethesda, Softdisk or the Commander Genius project. Free software under the GNU GPL v2.",
+      "iconURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/vfsroot/cglogo512.png",
+      "tintColor": "#2e9e3e",
+      "category": "games",
+      "screenshots": [
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen4-shadowlands.png",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen6-action.png",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen5-omegamatic.png",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen1-mars.png",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen2-vorticon-ship.png",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen-dreams.png",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.1.14",
+          "buildVersion": "14",
+          "marketingVersion": "ios-v0.1",
+          "date": "2026-12-14T14:56:54Z",
+          "localizedDescription": "The first numbered release. Everything here is new:\n- Seven games in one app\n- Keen Dreams v1.93 now starts.\n- Touch controls made for Keen\n- STATUS\n- SAVE and LOAD\n- Menus, the game list and Keen Dreams' screens by touch\n- The cheat\n- An FPS readout, see-through buttons (BUTTONS) and a build stamp\n\nFull notes: https://github.com/sithewok13-dev/Commander-Genius/releases/tag/ios-v0.1",
+          "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-v0.1/Keen-ios.ipa",
+          "size": 3384674,
+          "sha256": "cff3b5dad3dead01575bc12601b48dc57a16d844d7c1c4e8472b18d55cb5779b",
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "version": "0.1.14",
+      "versionDate": "2026-12-14T14:56:54Z",
+      "versionDescription": "The first numbered release. Everything here is new:\n- Seven games in one app\n- Keen Dreams v1.93 now starts.\n- Touch controls made for Keen\n- STATUS\n- SAVE and LOAD\n- Menus, the game list and Keen Dreams' screens by touch\n- The cheat\n- An FPS readout, see-through buttons (BUTTONS) and a build stamp\n\nFull notes: https://github.com/sithewok13-dev/Commander-Genius/releases/tag/ios-v0.1",
+      "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-v0.1/Keen-ios.ipa",
+      "size": 3384674
+    }
+  ],
+  "news": [],
+  "headerURL": "https://raw.githubusercontent.com/sithewok13-dev/Commander-Genius/ios/docs/ios/screenshots/keen4-shadowlands.png"
+}
