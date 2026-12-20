@@ -50,6 +50,17 @@
       ],
       "versions": [
         {
+          "version": "0.1.15",
+          "buildVersion": "15",
+          "marketingVersion": "build 15",
+          "date": "2026-12-20T20:36:06Z",
+          "localizedDescription": "Build 15 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
+          "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-latest/Keen-ios.ipa",
+          "size": 3384682,
+          "sha256": "a17bf3d6b1d8482679c81eeaadbc60821de9ab7993b3daa564892bbc54ed4abe",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.1.14",
           "buildVersion": "14",
           "marketingVersion": "ios-v0.1",
@@ -65,11 +76,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "0.1.14",
-      "versionDate": "2026-12-14T14:56:54Z",
-      "versionDescription": "The first numbered release. Everything here is new:\n- Seven games in one app\n- Keen Dreams v1.93 now starts.\n- Touch controls made for Keen\n- STATUS\n- SAVE and LOAD\n- Menus, the game list and Keen Dreams' screens by touch\n- The cheat\n- An FPS readout, see-through buttons (BUTTONS) and a build stamp\n\nFull notes: https://github.com/sithewok13-dev/Commander-Genius/releases/tag/ios-v0.1",
-      "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-v0.1/Keen-ios.ipa",
-      "size": 3384674
+      "version": "0.1.15",
+      "versionDate": "2026-12-20T20:36:06Z",
+      "versionDescription": "Build 15 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
+      "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-latest/Keen-ios.ipa",
+      "size": 3384682
     }
   ],
   "news": [],
