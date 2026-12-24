@@ -19,6 +19,14 @@
 #include <cctype>
 #include <string>
 
+// Keen Dreams' side (RefKeen: src/engine/refkeen/kdreams/kd_play.cpp and
+// id_us.cpp), marked KEEN_IOS_TOUCH there
+extern "C" {
+void KeenDreams_TouchCheat(int god, int jump, int noclip);
+void KeenDreams_TouchSaveLoad(int what);
+bool US_TouchHasQuickSave(void);
+}
+
 namespace
 {
 int sSeenMode = KT_MODE_NONE;
@@ -27,6 +35,8 @@ int sPollsUnseen = 1000;
 // through KT_MODE_WRIST, which Dreams' "Try Again / Exit" box shares with
 // Keen 4-6's wrist computer, so the cheat knows which game that box is.
 bool sDreams = false;
+// The sithewok cheat in Keen Dreams (Keen 1-6's is gBehaviorEngine.mCheatmode)
+bool sDreamsGod = false, sDreamsJump = false, sDreamsNoclip = false;
 unsigned int sLastCommands = 0;
 unsigned int sPendingPulses = 0;
 SDL_atomic_t sAway;        // the app isn't active (another app, the home screen, a call)
@@ -90,6 +100,9 @@ extern "C" void KeenTouch_ApplyInput(void)
     }
 
     int mode = (sPollsUnseen < kModeTimeoutPolls) ? sSeenMode : KT_MODE_NONE;
+    // The game reported its mode in the last step or the one before: it is
+    // playing now, not in a menu that has just opened over it
+    const bool playingNow = sPollsUnseen < 2;
     sPollsUnseen++;
 
     // While the app is in the background the game stands still: nothing
@@ -122,9 +135,32 @@ extern "C" void KeenTouch_ApplyInput(void)
     unsigned int now = KeenTouchView_Frame(mode) | sPendingPulses;
     sPendingPulses = 0;
 
+    // Keen Dreams: SAVE and LOAD go to its own menu (RefKeen's), which has
+    // one page for both: a tap opens it there, a hold quick saves or quick
+    // loads through it (kd_play.cpp, id_us.cpp). Only while it is playing
+    // (not in its menu, which the controls outlive by a few frames).
+    const unsigned int saveLoad = KT_CMD_SAVEMENU | KT_CMD_LOADMENU | KT_CMD_QUICKSAVE | KT_CMD_QUICKLOAD;
+    if (sDreams && (mode == KT_MODE_DREAMS_LEVEL || mode == KT_MODE_DREAMS_MAP) && (now & saveLoad))
+    {
+        if (playingNow)
+        {
+            if (now & KT_CMD_QUICKSAVE)
+                KeenDreams_TouchSaveLoad(3);
+            else if (now & KT_CMD_QUICKLOAD)
+            {
+                if (US_TouchHasQuickSave())
+                    KeenDreams_TouchSaveLoad(4);
+                else
+                    KeenTouchView_Message("No quick save yet");
+            }
+            else
+                KeenDreams_TouchSaveLoad((now & KT_CMD_SAVEMENU) ? 1 : 2);
+        }
+        now &= ~saveLoad;
+    }
+
     // A tap on SAVE or LOAD opens the game's own save / load menu, styled
-    // for the game being played (Keen 1-3 or Keen 4-6; Keen Dreams has no
-    // SAVE / LOAD buttons)
+    // for the game being played (Keen 1-3 or Keen 4-6)
     // Only when no menu is open already (a quick second tap must not stack
     // a second menu, and the controls stay up a few frames after one opens)
     if ((now & (KT_CMD_SAVEMENU | KT_CMD_LOADMENU)) && gMenuController.empty())
@@ -154,7 +190,9 @@ extern "C" void KeenTouch_ApplyInput(void)
 // through walls (on a map: anywhere, to any level; in Keen 1-3 the engine
 // does this on the map only), "sithewok jump" jumps without limit (Keen 1-3:
 // on the pogo), "sithewok off" ends invincibility, noclip and jump (the
-// items are kept).
+// items are kept). In Keen Dreams, on its own debug cheats (kd_play.cpp):
+// god mode and 99 boobus bombs, flower power and keys, kept full while on;
+// noclip on the map only; endless jumping.
 extern "C" int KeenTouch_CheatTyped(const char *text)
 {
     std::string s(text ? text : "");
@@ -163,11 +201,35 @@ extern "C" int KeenTouch_CheatTyped(const char *text)
     s.erase(s.find_last_not_of(" \t") + 1);
 
     auto &cheat = gBehaviorEngine.mCheatmode;
-    // Keen Dreams runs on different code (refkeen) that has none of these
+    // Keen Dreams runs on different code (RefKeen), with a cheat of its own
     // (in its levels, on its map and in its "Try Again / Exit" box)
-    if (s.rfind("sithewok", 0) == 0 && sDreams)
+    if (sDreams && s.rfind("sithewok", 0) == 0)
     {
-        KeenTouchView_Message("sithewok doesn't work in Keen Dreams yet");
+        if (s == "sithewok")
+        {
+            sDreamsGod = true;
+            KeenTouchView_Message("sithewok: 99 bombs, flower power and keys, kept full, and invincible");
+        }
+        else if (s == "sithewok noclip")
+        {
+            sDreamsNoclip = !sDreamsNoclip;
+            KeenTouchView_Message(sDreamsNoclip ? "sithewok: walk through walls ON (Keen Dreams: on the map only)" : "sithewok: walk through walls OFF");
+        }
+        else if (s == "sithewok jump")
+        {
+            sDreamsJump = !sDreamsJump;
+            KeenTouchView_Message(sDreamsJump ? "sithewok: endless jumping ON" : "sithewok: endless jumping OFF");
+        }
+        else if (s == "sithewok off")
+        {
+            sDreamsGod = sDreamsJump = sDreamsNoclip = false;
+            KeenTouchView_Message("sithewok off (you keep the items)");
+        }
+        else
+        {
+            return 0;
+        }
+        KeenDreams_TouchCheat(sDreamsGod, sDreamsJump, sDreamsNoclip);
         return 1;
     }
     if (s == "sithewok")

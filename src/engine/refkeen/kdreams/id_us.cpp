@@ -3735,6 +3735,117 @@ UserItem	*ip;
 id0_boolean_t		done;
 
 
+#ifdef KEEN_IOS_TOUCH
+// Added: Keen for iOS (ios/keen/KeenTouchGame.cpp, kd_play.cpp). SAVE /
+// LOAD held: a quick save or quick load, in a file of its own beside the
+// menu's seven slots (as Keen 1-6's quick save), written and read exactly
+// as a slot is. Done by the menu as it opens (the game state is then as
+// the menu's own saving and loading expect it), which then closes: back to
+// the game as it was after a save, as after a slot's load after a load.
+extern void KeenTouchView_Message(const char *text);
+
+static int sTouchQuick; // 1 quick save, 2 quick load; 0 a plain menu
+#define TOUCHQUICKFILE "QUICKSAV." EXTENSION
+
+void US_TouchQuick(int what)
+{
+	sTouchQuick = what;
+}
+
+id0_boolean_t US_TouchHasQuickSave(void)
+{
+	BE_FILE_T file = BE_Cross_open_for_reading(TOUCHQUICKFILE);
+	if (!BE_Cross_IsFileValid(file))
+		return false;
+	BE_Cross_close(file);
+	return true;
+}
+
+static void USL_TouchQuickAction(void)
+{
+	const int what = sTouchQuick;
+	sTouchQuick = 0;
+	if (!what)
+		return;
+
+	SaveGame game;
+	memset(&game, 0, sizeof(game));
+	WindowRec wr;
+	US_SaveWindow(&wr);
+	US_CenterWindow(what == 1 ? 10 : 30,3);
+	US_PrintCentered(what == 1 ? "Saving" : "Loading `Quicksave'");
+	VW_HideCursor();
+	VW_UpdateScreen();
+
+	id0_word_t err = 0;
+	// The header as a slot's: signature, present, name, a byte of padding
+	id0_byte_t padding = 0;
+	if (what == 1)
+	{
+		strcpy(game.signature, EXTENSION);
+		game.present = true;
+		strcpy(game.name, "Quicksave");
+		id0_boolean_t ok = false;
+		BE_FILE_T file = BE_Cross_open_for_overwriting(TOUCHQUICKFILE);
+		if (BE_Cross_IsFileValid(file))
+		{
+			ok = (BE_Cross_writeInt8LEBuffer(file, game.signature, sizeof(game.signature)) == sizeof(game.signature))
+			     && (BE_Cross_write_boolean_To16LE(file, &(game.present)) == 2)
+			     && (BE_Cross_writeInt8LEBuffer(file, game.name, sizeof(game.name)) == sizeof(game.name))
+			     && (BE_Cross_writeInt8LE(file, &padding) == 1)
+			     && USL_SaveGame && USL_SaveGame(file);
+			BE_Cross_close(file);
+		}
+		if (ok)
+			GameIsDirty = false;
+		KeenTouchView_Message(ok ? "Quick saved" : "Quick save failed");
+		ResumeGame = true; // back to the game, saved or not
+	}
+	else
+	{
+		BE_FILE_T file = BE_Cross_open_for_reading(TOUCHQUICKFILE);
+		if (!BE_Cross_IsFileValid(file))
+		{
+			KeenTouchView_Message("No quick save yet");
+			ResumeGame = true;
+		}
+		else
+		{
+			if ((BE_Cross_readInt8LEBuffer(file, game.signature, sizeof(game.signature)) == sizeof(game.signature))
+			    && (BE_Cross_read_boolean_From16LE(file, &(game.present)) == 2)
+			    && (BE_Cross_readInt8LEBuffer(file, game.name, sizeof(game.name)) == sizeof(game.name))
+			    && (BE_Cross_readInt8LE(file, &padding) == 1)
+			    && !strncmp(game.signature, EXTENSION, sizeof(game.signature)))
+			{
+				// From here on the game is changed: a failure is the
+				// menu's own (the game is abandoned, the menu stays)
+				if (USL_LoadGame && !USL_LoadGame(file))
+				{
+					USL_HandleError(err = errno);
+					abortgame = true;
+				}
+				else
+				{
+					loadedgame = true;
+					Paused = true;
+					KeenTouchView_Message("Quick loaded");
+				}
+			}
+			else
+			{
+				// Not a save of this game: nothing was changed
+				KeenTouchView_Message("The quick save can't be read");
+				ResumeGame = true;
+			}
+			BE_Cross_close(file);
+		}
+	}
+
+	VW_ShowCursor();
+	US_RestoreWindow(&wr);
+}
+#endif
+
 void
 US_ControlPanel_Init(void)
 {
@@ -3802,6 +3913,10 @@ US_ControlPanel_Init(void)
     done = false;
     FlushHelp = true;
     lastx = lasty = -1;
+
+#ifdef KEEN_IOS_TOUCH
+    USL_TouchQuickAction(); // Added: Keen for iOS
+#endif
 
     VW_UpdateScreen();
 }

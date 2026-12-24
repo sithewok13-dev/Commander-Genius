@@ -236,7 +236,10 @@ namespace dreams
 
 bool SaveGameEvent::save() const
 {
-    auto ok = USL_saveTheGame(1, mN);
+    // Fixed (Keen for iOS): the slots are the menu's third row of items
+    // (TheItems[2], as USL_CtlDSButtonCustom was hit with); row 1, the top
+    // row's two buttons, was read and written far past its end
+    auto ok = USL_saveTheGame(2, mN);
 
     return ok;
 }

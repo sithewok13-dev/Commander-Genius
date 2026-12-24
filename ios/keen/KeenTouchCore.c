@@ -48,8 +48,8 @@ static void UpdateShown(KT_State *s)
   /* on a map JUMP enters the level Keen stands on */
   s->btn[KT_BTN_JUMP].shown = any;
   s->btn[KT_BTN_STATUS].shown = any;
-  s->btn[KT_BTN_QUICKSAVE].shown = any && !dreams && s->mode != KT_MODE_WRIST;
-  s->btn[KT_BTN_QUICKLOAD].shown = any && !dreams && s->mode != KT_MODE_WRIST;
+  s->btn[KT_BTN_QUICKSAVE].shown = any && s->mode != KT_MODE_WRIST;
+  s->btn[KT_BTN_QUICKLOAD].shown = any && s->mode != KT_MODE_WRIST;
   s->btn[KT_BTN_MENU].shown = any;
   s->btn[KT_BTN_TRAYFPS].shown = any && s->trayOpen;
   s->btn[KT_BTN_TRAYOPACITY].shown = any && s->trayOpen;

@@ -245,6 +245,78 @@ void 	GameLoop (void);
 
 //===========================================================================
 
+#ifdef KEEN_IOS_TOUCH
+// Added: Keen for iOS (ios/keen/KeenTouchGame.cpp). The sithewok cheat and
+// the touch controls' SAVE / LOAD in Keen Dreams.
+//
+// The cheat, on the game's own debug cheats (F10 + G, I, J): while on, god
+// mode (put back after a fall out of the world, which turns it off) and 99
+// boobus bombs, flower power and keys, kept full; endless jumping; on the
+// map, walking through walls (in a level Keen would fall through the floor).
+static id0_boolean_t sTouchGod, sTouchJump, sTouchNoclip;
+
+void KeenDreams_TouchCheat(int god, int jump, int noclip)
+{
+	// Turning one off ends what it did; one left on is applied every tic
+	if (!god && sTouchGod)
+		godmode = false;
+	if (!jump && sTouchJump)
+		jumpcheat = false;
+	if (!noclip && sTouchNoclip && player && gamestate.mapon == 0)
+		player->needtoclip = true;
+	sTouchGod = god;
+	sTouchJump = jump;
+	sTouchNoclip = noclip;
+}
+
+static void TouchCheatTic(void)
+{
+	if (sTouchGod)
+	{
+		godmode = true;
+		if (gamestate.boobusbombs < 99)
+			gamestate.boobusbombs = 99;
+		if (gamestate.flowerpowers < 99)
+			gamestate.flowerpowers = 99;
+		if (gamestate.keys < 99)
+			gamestate.keys = 99;
+	}
+	if (sTouchJump)
+		jumpcheat = true;
+	// The map only. Kept inside the map's border, so the tiles Keen is
+	// on (read to enter a level) are always the map's own.
+	if (sTouchNoclip && player && gamestate.mapon == 0
+	    && mapwidth > 6 && mapheight > 6)
+	{
+		player->needtoclip = false;
+		const id0_unsigned_t maxx = (id0_unsigned_t)(mapwidth - 4) * TILEGLOBAL;
+		const id0_unsigned_t maxy = (id0_unsigned_t)(mapheight - 4) * TILEGLOBAL;
+		if (player->x < TILEGLOBAL)
+			player->x = TILEGLOBAL;
+		else if (player->x > maxx)
+			player->x = maxx;
+		if (player->y < TILEGLOBAL)
+			player->y = TILEGLOBAL;
+		else if (player->y > maxy)
+			player->y = maxy;
+	}
+}
+
+// SAVE / LOAD: 1 a tap on SAVE, 2 on LOAD (both open the menu's "Load or
+// Save a Game" page, the game's only save / load menu), 3 SAVE held (quick
+// save), 4 LOAD held (quick load). Taken by CheckKeys at the end of a tic
+// of play; the quick ones are done by the menu itself (US_TouchQuick in
+// id_us.cpp), so they save and load exactly as its slots do.
+static int sTouchRequest;
+
+void KeenDreams_TouchSaveLoad(int what)
+{
+	sTouchRequest = what;
+}
+
+void US_TouchQuick(int what);
+#endif
+
 /*
 =====================
 =
@@ -286,6 +358,22 @@ void CheckKeys (void)
 		RF_ForceRefresh ();
 		Paused = false;
 	}
+
+#ifdef KEEN_IOS_TOUCH
+	// Added: Keen for iOS. SAVE / LOAD: the menu opened on its save / load
+	// page, as F6 does (only while Keen is playing, not as he dies or
+	// leaves the level)
+	if (sTouchRequest)
+	{
+		const int request = sTouchRequest;
+		sTouchRequest = 0;
+		if (playstate == notdone)
+		{
+			US_TouchQuick(request == 3 ? 1 : request == 4 ? 2 : 0);
+			LastScan = sc_F6;
+		}
+	}
+#endif
 
 //
 // F1-F7/ESC to enter control panel
@@ -1647,6 +1735,7 @@ void PlayLoopRun()
 #ifdef KEEN_IOS_TOUCH
     // Added: Keen for iOS. The touch controls show while this is reported
     KeenTouch_SeenMode(gamestate.mapon == 0 ? 4 : 3);
+    TouchCheatTic();
 #endif
     CalcSingleGravity ();
     IN_ReadControl(0,&c);		// get player input
