@@ -134,6 +134,7 @@ unsigned int KT_TakeCommands(KT_State *s);
 
 /* The engine side (KeenTouchGame.cpp) */
 void KeenTouch_SeenMode(int mode);   /* called by the engine while in a level or on a map */
+void KeenTouch_GameStarted(void);   /* Keen 1-3 or 4-6 started (not Keen Dreams) */
 void KeenTouch_ApplyInput(void);     /* called by CInput::pollEvents */
 int KeenTouch_CheatTyped(const char *text); /* the keyboard's line; 1 if it was a cheat */
 

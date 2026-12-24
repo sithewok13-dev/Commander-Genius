@@ -30,8 +30,18 @@ void KeenEngine::switchToGamePlayMode(const int startLevel)
 
 
 
+#ifdef KEEN_IOS_TOUCH
+// Added: Keen for iOS (ios/keen/KeenTouchGame.cpp)
+extern "C" void KeenTouch_GameStarted(void);
+#endif
+
 bool KeenEngine::start()
 {
+#ifdef KEEN_IOS_TOUCH
+    // Added: Keen for iOS. Keen 1-3 / 4-6 are being played, not Keen Dreams,
+    // so the cheat typed in their menus isn't refused as Dreams'
+    KeenTouch_GameStarted();
+#endif
     CExeFile &ExeFile = gKeenFiles.exeFile;
 
     if(!ExeFile.isLuaScript())

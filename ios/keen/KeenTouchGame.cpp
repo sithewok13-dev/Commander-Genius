@@ -74,6 +74,13 @@ extern "C" void KeenTouch_SeenMode(int mode)
         sDreams = (mode == KT_MODE_DREAMS_LEVEL || mode == KT_MODE_DREAMS_MAP);
 }
 
+// Keen 1-3 or 4-6 started from the launcher (KeenEngine::start): not Keen
+// Dreams any more, even before its first level or map is reported
+extern "C" void KeenTouch_GameStarted(void)
+{
+    sDreams = false;
+}
+
 extern "C" void KeenTouch_ApplyInput(void)
 {
     if (!sWatching)
