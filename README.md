@@ -33,7 +33,7 @@ You need an iPhone or iPad with iOS 15 or newer. The app isn't on the App Store,
 ## More
 
 - **[Release notes and full guide](https://github.com/sithewok13-dev/Commander-Genius/blob/ios/ios/RELEASE_NOTES.md):** installing, copying your games, every control.
-- **Sorry about the bugs.** It's an unofficial first release with little testing: expect bugs, and keep a copy of your saves. Commander Genius's multiplayer (several Keens on one device) hasn't been tested on iPhone. Found a bug? [Report it here](https://github.com/sithewok13-dev/Commander-Genius/issues), not to Commander Genius.
+- **Sorry about the bugs.** It's an unofficial, early port with little testing: expect bugs, and keep a copy of your saves. Commander Genius's multiplayer (several Keens on one device) hasn't been tested on iPhone. Found a bug? [Report it here](https://github.com/sithewok13-dev/Commander-Genius/issues), not to Commander Genius.
 - **Thank you** to Gerstrong, who has made Commander Genius since 2008, everyone who has helped him, and NY00123, whose RefKeen code runs Keen Dreams.
 
 <p>
