@@ -23,6 +23,10 @@ namespace
 {
 int sSeenMode = KT_MODE_NONE;
 int sPollsUnseen = 1000;
+// Keen Dreams is being played: its last level or map mode was Dreams'. Kept
+// through KT_MODE_WRIST, which Dreams' "Try Again / Exit" box shares with
+// Keen 4-6's wrist computer, so the cheat knows which game that box is.
+bool sDreams = false;
 unsigned int sLastCommands = 0;
 unsigned int sPendingPulses = 0;
 SDL_atomic_t sAway;        // the app isn't active (another app, the home screen, a call)
@@ -66,6 +70,8 @@ extern "C" void KeenTouch_SeenMode(int mode)
 {
     sSeenMode = mode;
     sPollsUnseen = 0;
+    if (mode != KT_MODE_WRIST)
+        sDreams = (mode == KT_MODE_DREAMS_LEVEL || mode == KT_MODE_DREAMS_MAP);
 }
 
 extern "C" void KeenTouch_ApplyInput(void)
@@ -82,7 +88,10 @@ extern "C" void KeenTouch_ApplyInput(void)
     // While the app is in the background the game stands still: nothing
     // held, nothing drawn, the game's clock not running. Back in a level or
     // on a map, it comes back to the game's menu (paused), not straight into
-    // the action.
+    // the action. Back on the wrist computer (or Keen Dreams' "Try Again /
+    // Exit" box) it stays as it was: the game is already held still behind
+    // it, and the menu command is the wrist computer's own back (it would
+    // close it, or go back to its main page, and play would carry on).
     if (SDL_AtomicGet(&sAway))
     {
         for (const auto &c : kCommands)
@@ -98,7 +107,7 @@ extern "C" void KeenTouch_ApplyInput(void)
             SDL_Delay(50);
         }
         gTimer.setLogicReset(true);
-        if (mode != KT_MODE_NONE)
+        if (mode != KT_MODE_NONE && mode != KT_MODE_WRIST)
             sPendingPulses |= KT_CMD_MENU;
         mode = KT_MODE_NONE;
     }
@@ -148,8 +157,8 @@ extern "C" int KeenTouch_CheatTyped(const char *text)
 
     auto &cheat = gBehaviorEngine.mCheatmode;
     // Keen Dreams runs on different code (refkeen) that has none of these
-    if (s.rfind("sithewok", 0) == 0 &&
-        (sSeenMode == KT_MODE_DREAMS_LEVEL || sSeenMode == KT_MODE_DREAMS_MAP))
+    // (in its levels, on its map and in its "Try Again / Exit" box)
+    if (s.rfind("sithewok", 0) == 0 && sDreams)
     {
         KeenTouchView_Message("sithewok doesn't work in Keen Dreams yet");
         return 1;
