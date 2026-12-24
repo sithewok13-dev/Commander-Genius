@@ -50,14 +50,14 @@
       ],
       "versions": [
         {
-          "version": "0.1.15",
-          "buildVersion": "15",
-          "marketingVersion": "build 15",
-          "date": "2026-12-20T20:36:06Z",
-          "localizedDescription": "Build 15 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
+          "version": "0.1.18",
+          "buildVersion": "18",
+          "marketingVersion": "build 18",
+          "date": "2026-12-24T20:32:16Z",
+          "localizedDescription": "Build 18 · 2026-12-24: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
           "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-latest/Keen-ios.ipa",
-          "size": 3384682,
-          "sha256": "a17bf3d6b1d8482679c81eeaadbc60821de9ab7993b3daa564892bbc54ed4abe",
+          "size": 3384998,
+          "sha256": "76860579a42a3b11f926ab1a3b6d24ff42c6f39759bd51ff3ba82f772f0e7752",
           "minOSVersion": "15.0"
         },
         {
@@ -76,11 +76,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "0.1.15",
-      "versionDate": "2026-12-20T20:36:06Z",
-      "versionDescription": "Build 15 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
+      "version": "0.1.18",
+      "versionDate": "2026-12-24T20:32:16Z",
+      "versionDescription": "Build 18 · 2026-12-24: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/Commander-Genius/blob/ios/README.md",
       "downloadURL": "https://github.com/sithewok13-dev/Commander-Genius/releases/download/ios-latest/Keen-ios.ipa",
-      "size": 3384682
+      "size": 3384998
     }
   ],
   "news": [],
