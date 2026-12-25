@@ -124,7 +124,7 @@ extern "C" void KeenTouch_ApplyInput(void)
         while (SDL_AtomicGet(&sAway))
         {
             SDL_PumpEvents();
-            SDL_Delay(50);
+            timerDelay(50); // in UIKit's run loop, not asleep (GsTimer.cpp)
         }
         gTimer.setLogicReset(true);
         if (mode != KT_MODE_NONE && mode != KT_MODE_WRIST)

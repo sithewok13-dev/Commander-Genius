@@ -10,6 +10,36 @@
 
 #include "GsTimer.h"
 
+#if defined(KEEN_IOS_TOUCH) && defined(__APPLE__)
+#include <CoreFoundation/CoreFoundation.h>
+
+// Added: Keen for iOS. The game runs on the main thread, so its waits (the
+// frame limit with VSync off, the pause while the app is away) are spent in
+// the main run loop, as UIKit needs, rather than asleep: a sleeping main
+// thread has UIKit hold touches back, for seconds. Within 0.2 ms of the end
+// the rest is slept, as the run loop can't time that finely.
+void GsIOS_WaitRunLoop(const Uint32 ms)
+{
+    const Uint64 freq = SDL_GetPerformanceFrequency();
+    const Uint64 until = SDL_GetPerformanceCounter() + Uint64(ms) * freq / 1000;
+    for(;;)
+    {
+        const Uint64 now = SDL_GetPerformanceCounter();
+        if(now >= until)
+            return;
+        const double left = double(until - now) / double(freq);
+        if(left <= 0.0002)
+            break;
+        // (no sources to wait on, which shouldn't happen under UIKit: sleep)
+        if(CFRunLoopRunInMode(kCFRunLoopDefaultMode, left - 0.0001, true) == kCFRunLoopRunFinished)
+            break;
+    }
+    const Uint64 now = SDL_GetPerformanceCounter();
+    if(now < until)
+        SDL_Delay(Uint32(((until - now) * 1000 + freq - 1) / freq));
+}
+#endif
+
 const auto MIN_FPS = 10.0f;
 const auto MAX_FPS = 120.0f;
 

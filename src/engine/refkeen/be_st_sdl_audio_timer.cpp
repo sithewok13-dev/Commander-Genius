@@ -7,6 +7,16 @@ extern "C"
 
 #include "SDL.h"
 
+#if defined(KEEN_IOS_TOUCH) && defined(__APPLE__)
+// Added: Keen for iOS. Keen Dreams' waits (fades, a pressed button's flash)
+// run UIKit's run loop instead of sleeping the main thread, which would have
+// UIKit hold touches back (GsKit/base/GsTimer.cpp)
+extern "C++" void GsIOS_WaitRunLoop(Uint32 ms);
+#define BEL_ST_SleepMs GsIOS_WaitRunLoop
+#else
+#define BEL_ST_SleepMs SDL_Delay
+#endif
+
 static uint32_t g_sdlTicksOffset = 0;
 
 #define PC_PIT_RATE 1193182
@@ -710,7 +720,7 @@ void BE_ST_WaitVBL(int16_t number)
 // Call during a busy loop of some unknown duration (e.g., waiting for key press/release)
 void BE_ST_ShortSleep(void)
 {
-	SDL_Delay(1);
+	BEL_ST_SleepMs(1);
 	// TODO: Make this more efficient
     //BE_ST_PollEvents();
 }
@@ -742,7 +752,7 @@ void BEL_ST_TicksDelayWithOffset(int sdltickstowait)
 	uint32_t currSdlTicks = SDL_GetTicks();
 	while ((int32_t)(currSdlTicks - nextSdlTicks) < 0)
 	{
-		SDL_Delay(1);
+		BEL_ST_SleepMs(1);
         //BE_ST_PollEvents();
 		currSdlTicks = SDL_GetTicks();
 	} 

@@ -18,6 +18,13 @@
 #include "sys/wizgp2x.h"
 #define timerTicks WIZ_ptimer_get_ticks_ms
 #define timerDelay WIZ_ptimer_delay_ms
+#elif defined(KEEN_IOS_TOUCH) && defined(__APPLE__)
+// Added: Keen for iOS. A wait on the main thread runs UIKit's run loop
+// instead of sleeping (GsTimer.cpp): asleep, UIKit gets no idle moment and
+// holds touches back, for seconds at a time
+#define timerTicks SDL_GetTicks
+#define timerDelay GsIOS_WaitRunLoop
+void GsIOS_WaitRunLoop(Uint32 ms);
 #else
 #define timerTicks SDL_GetTicks
 #define timerDelay SDL_Delay
