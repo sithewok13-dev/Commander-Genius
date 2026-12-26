@@ -296,6 +296,12 @@ void runMainCycleEmscriptenExtern()
 
 void GsApp::runMainCycleNonThreaded()
 {
+#ifdef KEEN_IOS_TOUCH
+    // Added: Keen for iOS (the VSync branch's clock, below)
+    Uint64 iosLastCount = 0;
+    float iosAcc = 0.0f;
+    bool iosResetSeen = false;
+#endif
 
     float acc = 0.0f;
     float start = 0.0f;
@@ -314,12 +320,77 @@ void GsApp::runMainCycleNonThreaded()
         curr = timerTicks();
 
         if(gTimer.resetLogicSignal())
+        {
             start = curr;
+#ifdef KEEN_IOS_TOUCH
+            iosResetSeen = true;
+#endif
+        }
 
         if(vsyncEnabled)
         {
             start = timerTicks();
 
+#ifdef KEEN_IOS_TOUCH
+            // Added: Keen for iOS. With VSync on, upstream runs one logic step
+            // per frame shown, so the game's speed followed the screen: Keen
+            // 4-6 (70 steps a second) ran 14% slow on a 60 Hz iPhone, and
+            // every game about twice as fast on a 120 Hz ProMotion one. Here
+            // the steps are counted from the clock, as with VSync off: as
+            // many as the time since the last frame holds (none, one or
+            // more), the frame drawn once after them. The count starts a
+            // quarter step in and a step runs from half a step due, so a
+            // screen at the game's own rate (or twice it) keeps an even one
+            // step a frame (or every other frame) despite the timer's noise.
+            {
+                const Uint64 nowCount = SDL_GetPerformanceCounter();
+                if(iosLastCount == 0 || iosResetSeen)
+                {
+                    iosAcc = 0.25f*logicLatency;
+                    iosResetSeen = false;
+                }
+                else
+                {
+                    iosAcc += float(double(nowCount - iosLastCount) * 1000.0 /
+                                    double(SDL_GetPerformanceFrequency()));
+                }
+                iosLastCount = nowCount;
+
+                // after a long stall (a level loading), carry on from now
+                // rather than catch up in a rush
+                if(iosAcc > 8.0f*logicLatency)
+                    iosAcc = 0.25f*logicLatency;
+
+                while(iosAcc >= 0.5f*logicLatency)
+                {
+                    // Poll Inputs
+                    gInput.pollEvents();
+
+                    // Process App Events
+                    gEventManager.processSinks();
+
+                    // Ponder Game Control
+                    ponder(logicLatency);
+
+                    iosAcc -= logicLatency;
+
+                    // the pause while the app is away (KeenTouchGame.cpp)
+                    // asks for this during pollEvents: no catching up
+                    if(gTimer.resetLogicSignal())
+                    {
+                        iosAcc = 0.25f*logicLatency;
+                        iosLastCount = SDL_GetPerformanceCounter();
+                        break;
+                    }
+
+                    if(mIgnoreLogicCounterOnce)
+                    {
+                        iosAcc = 0.25f*logicLatency;
+                        break;
+                    }
+                }
+            }
+#else
             // Logic cycle
             {
                 // Poll Inputs
@@ -331,6 +402,7 @@ void GsApp::runMainCycleNonThreaded()
                 // Ponder Game Control
                 ponder(logicLatency);
             }
+#endif
 
 
             mIgnoreLogicCounterOnce = false;
